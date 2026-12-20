@@ -157,13 +157,21 @@
       }
 
       async function fetchMergedBlobUrl(prefix, partCount, onChunkDone) {
-        const buffers = [];
+        const promises = [];
         for (let i = 0; i < partCount; i++) {
-          const res = await fetch(`${buildUrl}/${prefix}.part${i}`);
-          if (!res.ok) throw new Error(`${prefix}.part${i} indirilemedi (HTTP ${res.status})`);
-          buffers.push(await res.arrayBuffer());
-          if (onChunkDone) onChunkDone();
+          promises.push(
+            fetch(`${buildUrl}/${prefix}.part${i}`, { cache: "force-cache" })
+              .then((res) => {
+                if (!res.ok) throw new Error(`${prefix}.part${i} indirilemedi (HTTP ${res.status})`);
+                return res.arrayBuffer();
+              })
+              .then((buf) => {
+                if (onChunkDone) onChunkDone();
+                return buf;
+              })
+          );
         }
+        const buffers = await Promise.all(promises);
         return URL.createObjectURL(new Blob(buffers, { type: "application/octet-stream" }));
       }
 

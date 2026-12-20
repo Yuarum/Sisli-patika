@@ -156,11 +156,12 @@
         canvas.style.height = "100vh";
       }
 
+      const BUILD_VER = "v3-brotli";
       async function fetchMergedBlobUrl(prefix, partCount, onChunkDone) {
         const promises = [];
         for (let i = 0; i < partCount; i++) {
           promises.push(
-            fetch(`${buildUrl}/${prefix}.part${i}`, { cache: "force-cache" })
+            fetch(`${buildUrl}/${prefix}.part${i}?v=${BUILD_VER}`, { cache: "force-cache" })
               .then((res) => {
                 if (!res.ok) throw new Error(`${prefix}.part${i} indirilemedi (HTTP ${res.status})`);
                 return res.arrayBuffer();
@@ -181,7 +182,7 @@
       script.src = loaderUrl;
       script.onload = async () => {
         try {
-          const totalParts = 8 + 9;
+          const totalParts = 7 + 6;
           let loadedParts = 0;
           const bumpProgress = () => {
             loadedParts++;
@@ -190,8 +191,8 @@
           };
 
           const [dataBlobUrl, wasmBlobUrl] = await Promise.all([
-            fetchMergedBlobUrl("game.data", 8, bumpProgress),
-            fetchMergedBlobUrl("game.wasm", 9, bumpProgress)
+            fetchMergedBlobUrl("game.data", 7, bumpProgress),
+            fetchMergedBlobUrl("game.wasm", 6, bumpProgress)
           ]);
 
           config.dataUrl = dataBlobUrl;

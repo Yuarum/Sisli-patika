@@ -5,42 +5,42 @@
       "metin": "Güneş Sistemi'ndeki en büyük gezegen hangisidir?",
       "secenekler": ["Mars", "Jüpiter", "Satürn", "Neptün"],
       "dogruIndex": 1,
-      "sure": 20,
+      "sure": 10,
       "aciklama": "Jüpiter, Güneş Sistemi'nin kütlece ve hacimce en büyük gezegenidir."
     },
     {
       "metin": "Suyun kimyasal formülü aşağıdakilerden hangisidir?",
       "secenekler": ["CO2", "NaCl", "H2O", "O2"],
       "dogruIndex": 2,
-      "sure": 15,
+      "sure": 10,
       "aciklama": "Bir su molekülü iki hidrojen ve bir oksijen atomundan (H2O) oluşur."
     },
     {
       "metin": "Türkiye'nin en yüksek dağı hangisidir?",
       "secenekler": ["Ağrı Dağı", "Erciyes Dağı", "Kaçkar Dağı", "Uludağ"],
       "dogruIndex": 0,
-      "sure": 15,
+      "sure": 10,
       "aciklama": "Ağrı Dağı 5.137 metre yüksekliğiyle Türkiye'nin en yüksek noktasıdır."
     },
     {
       "metin": "Işık hızı boşlukta saniyede yaklaşık kaç kilometredir?",
       "secenekler": ["30.000 km", "150.000 km", "300.000 km", "1.000.000 km"],
       "dogruIndex": 2,
-      "sure": 20,
+      "sure": 10,
       "aciklama": "Işık boşlukta saniyede yaklaşık 299.792 km (yaklaşık 300.000 km) hızla yayılır."
     },
     {
       "metin": "Bir haftada toplam kaç saat vardır?",
       "secenekler": ["120", "144", "168", "192"],
       "dogruIndex": 2,
-      "sure": 15,
+      "sure": 10,
       "aciklama": "7 gün x 24 saat = 168 saat eder."
     },
     {
       "metin": "Hangi gezegen 'Kızıl Gezegen' olarak bilinir?",
       "secenekler": ["Venüs", "Merkür", "Uranüs", "Mars"],
       "dogruIndex": 3,
-      "sure": 15,
+      "sure": 10,
       "aciklama": "Mars yüzeyindeki demir oksit nedeniyle kızıl renkte görünür."
     }
   ]

@@ -323,7 +323,7 @@
         metin: "",
         secenekler: ["", "", "", ""],
         dogruIndex: 0,
-        sure: 20,
+        sure: 10,
         aciklama: ""
       };
     }
@@ -372,7 +372,7 @@
           <div class="row">
             <div class="field field-sm">
               <label>Süre (saniye)</label>
-              <input type="number" min="5" max="180" value="${Number(q.sure) || 20}" data-q="${qIdx}" data-field="sure" />
+              <input type="number" min="5" max="180" value="${Number(q.sure) || 10}" data-q="${qIdx}" data-field="sure" />
             </div>
             <div class="field">
               <label>Açıklama (isteğe bağlı)</label>
@@ -403,7 +403,7 @@
           metin: (q.metin || "").trim(),
           secenekler: q.secenekler.map((s) => (s || "").trim()),
           dogruIndex: Number(q.dogruIndex) || 0,
-          sure: Math.max(5, Number(q.sure) || 20),
+          sure: Math.max(5, Number(q.sure) || 10),
           aciklama: (q.aciklama || "").trim()
         }))
       };
@@ -438,7 +438,7 @@
       if (target.dataset.opt !== undefined) {
         state.sorular[qIdx].secenekler[Number(target.dataset.opt)] = target.value;
       } else if (target.dataset.field === "sure") {
-        state.sorular[qIdx].sure = Number(target.value) || 20;
+        state.sorular[qIdx].sure = Number(target.value) || 10;
       } else if (target.dataset.field) {
         state.sorular[qIdx][target.dataset.field] = target.value;
       }
@@ -492,7 +492,7 @@
             ? [q.secenekler[0] || "", q.secenekler[1] || "", q.secenekler[2] || "", q.secenekler[3] || ""]
             : ["", "", "", ""],
           dogruIndex: Number(q.dogruIndex) || 0,
-          sure: Number(q.sure) || 20,
+          sure: Number(q.sure) || 10,
           aciklama: q.aciklama || ""
         }));
         renderQuestions();
@@ -590,7 +590,7 @@
             ? [q.secenekler[0] || "", q.secenekler[1] || "", q.secenekler[2] || "", q.secenekler[3] || ""]
             : ["", "", "", ""],
           dogruIndex: Number(q.dogruIndex) || 0,
-          sure: Number(q.sure) || 20,
+          sure: Number(q.sure) || 10,
           aciklama: q.aciklama || ""
         }));
         renderQuestions();

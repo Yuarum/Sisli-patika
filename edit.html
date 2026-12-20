@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sisli Patika — Soru Editörü</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #162238 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .field-sm {
+      flex: 0 0 150px;
+      min-width: 130px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .code-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-wrap input {
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 3px;
+      font-size: 1.05rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--surface-2);
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { opacity: 0.92; }
+
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-danger { background: var(--danger); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-icon { padding: 8px 10px; font-size: 0.85rem; }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .q-badge {
+      background: var(--surface-2);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .field-sm { flex: 1 1 100%; }
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .option-item.is-correct {
+      border-color: var(--success);
+      box-shadow: 0 0 0 1px var(--success);
+    }
+
+    .option-item input[type="radio"] {
+      accent-color: var(--success);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .opt-letter {
+      font-weight: 800;
+      font-size: 0.9rem;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .opt-A { color: #f87171; }
+    .opt-B { color: #60a5fa; }
+    .opt-C { color: #facc15; }
+    .opt-D { color: #4ade80; }
+
+    .option-item input[type="text"] {
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+    }
+
+    .option-item input[type="text"]:focus {
+      outline: none;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status.show { display: block; }
+    .status.ok { background: rgba(34, 197, 94, 0.16); border: 1px solid var(--success); color: #bbf7d0; }
+    .status.warn { background: rgba(245, 158, 11, 0.16); border: 1px solid var(--warn); color: #fde68a; }
+    .status.err { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fecaca; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    #jsonFileInput { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sisli Patika — Soru Editörü</h1>
+      <p>Sorularını hazırla, 4 haneli kodla kaydet veya Unity için <code>.json</code> olarak indir.</p>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div class="field">
+          <label for="quizTitle">Quiz Başlığı</label>
+          <input id="quizTitle" type="text" placeholder="Örn: 7. Sınıf Fen Bilimleri" />
+        </div>
+        <div class="field field-sm">
+          <label for="roomCode">4 Haneli Kod</label>
+          <div class="code-wrap">
+            <input id="roomCode" type="text" maxlength="4" inputmode="numeric" placeholder="4821" />
+            <button type="button" class="btn btn-ghost btn-icon" id="genCodeBtn" title="Rastgele kod üret">🎲</button>
+            <button type="button" class="btn btn-primary btn-icon" id="loadCodeBtn" title="Bu koddaki kayıtlı quizi getir">Yükle</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint">Doğru şıkkı seçmek için şıkların yanındaki daireye tıkla.</div>
+    </section>
+
+    <div id="questionsList"></div>
+
+    <div class="actions-bar">
+      <div class="actions-group">
+        <button type="button" class="btn btn-primary" id="addQuestionBtn">+ Soru Ekle</button>
+        <button type="button" class="btn btn-ghost" id="loadJsonBtn">JSON Yükle</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" />
+      </div>
+      <div class="actions-group">
+        <button type="button" class="btn btn-ghost" id="downloadJsonBtn">.json İndir</button>
+        <button type="button" class="btn btn-success" id="saveCodeBtn">4 Haneli Kodla Kaydet</button>
+      </div>
+    </div>
+
+    <div id="statusBox" class="status" role="status"></div>
+  </div>
+
+  <script>
+    // Firebase Realtime Database REST URL
+    const FIREBASE_DB_URL = "https://sisli-patika-quiz-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      baslik: "",
+      sorular: [createEmptyQuestion()]
+    };
+
+    const titleEl = document.getElementById("quizTitle");
+    const codeEl = document.getElementById("roomCode");
+    const listEl = document.getElementById("questionsList");
+    const statusEl = document.getElementById("statusBox");
+    const fileInputEl = document.getElementById("jsonFileInput");
+
+    function createEmptyQuestion() {
+      return {
+        metin: "",
+        secenekler: ["", "", "", ""],
+        dogruIndex: 0,
+        sure: 20,
+        aciklama: ""
+      };
+    }
+
+    function generate4DigitCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function showStatus(message, type = "ok") {
+      statusEl.textContent = message;
+      statusEl.className = `status show ${type}`;
+    }
+
+    function sanitizeCode(val) {
+      return val.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+    }
+
+    function renderQuestions() {
+      listEl.innerHTML = "";
+
+      state.sorular.forEach((q, qIdx) => {
+        const card = document.createElement("section");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="question-header">
+            <span class="q-badge">Soru ${qIdx + 1}</span>
+            <button type="button" class="btn btn-danger btn-icon" data-delete="${qIdx}" ${state.sorular.length === 1 ? "disabled style='opacity:0.45;cursor:not-allowed'" : ""}>Sil</button>
+          </div>
+
+          <div class="field" style="margin-bottom: 10px;">
+            <label>Soru Metni</label>
+            <textarea data-q="${qIdx}" data-field="metin" placeholder="Soruyu buraya yaz...">${escapeHtml(q.metin)}</textarea>
+          </div>
+
+          <div class="options-grid">
+            ${LETTERS.map((letter, optIdx) => `
+              <div class="option-item ${q.dogruIndex === optIdx ? "is-correct" : ""}">
+                <input type="radio" name="correct-${qIdx}" value="${optIdx}" ${q.dogruIndex === optIdx ? "checked" : ""} data-q="${qIdx}" data-correct="${optIdx}" title="Doğru şık ${letter}" />
+                <span class="opt-letter opt-${letter}">${letter}</span>
+                <input type="text" placeholder="${letter} seçeneği" value="${escapeAttr(q.secenekler[optIdx] || "")}" data-q="${qIdx}" data-opt="${optIdx}" />
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="row">
+            <div class="field field-sm">
+              <label>Süre (saniye)</label>
+              <input type="number" min="5" max="180" value="${Number(q.sure) || 20}" data-q="${qIdx}" data-field="sure" />
+            </div>
+            <div class="field">
+              <label>Açıklama (isteğe bağlı)</label>
+              <input type="text" placeholder="Cevap sonrası gösterilecek kısa açıklama" value="${escapeAttr(q.aciklama || "")}" data-q="${qIdx}" data-field="aciklama" />
+            </div>
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, "&quot;");
+    }
+
+    function buildPayload() {
+      return {
+        baslik: titleEl.value.trim(),
+        sorular: state.sorular.map((q) => ({
+          metin: (q.metin || "").trim(),
+          secenekler: q.secenekler.map((s) => (s || "").trim()),
+          dogruIndex: Number(q.dogruIndex) || 0,
+          sure: Math.max(5, Number(q.sure) || 20),
+          aciklama: (q.aciklama || "").trim()
+        }))
+      };
+    }
+
+    function validatePayload(payload) {
+      if (!payload.baslik) return "Lütfen bir quiz başlığı gir.";
+      if (!payload.sorular.length) return "En az 1 soru eklemelisin.";
+      for (let i = 0; i < payload.sorular.length; i++) {
+        const q = payload.sorular[i];
+        if (!q.metin) return `Soru ${i + 1} metni boş bırakılamaz.`;
+        for (let j = 0; j < 4; j++) {
+          if (!q.secenekler[j]) return `Soru ${i + 1} için ${LETTERS[j]} seçeneği boş.`;
+        }
+        if (q.dogruIndex < 0 || q.dogruIndex > 3) return `Soru ${i + 1} için geçerli bir doğru şık seç.`;
+      }
+      return null;
+    }
+
+    function getCleanFirebaseBase() {
+      const url = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+      if (!url || url.includes("BURAYA_FIREBASE_URL")) return "";
+      return url;
+    }
+
+    // Event delegation for question inputs
+    listEl.addEventListener("input", (e) => {
+      const target = e.target;
+      const qIdx = Number(target.dataset.q);
+      if (Number.isNaN(qIdx)) return;
+
+      if (target.dataset.opt !== undefined) {
+        state.sorular[qIdx].secenekler[Number(target.dataset.opt)] = target.value;
+      } else if (target.dataset.field === "sure") {
+        state.sorular[qIdx].sure = Number(target.value) || 20;
+      } else if (target.dataset.field) {
+        state.sorular[qIdx][target.dataset.field] = target.value;
+      }
+    });
+
+    listEl.addEventListener("change", (e) => {
+      const target = e.target;
+      if (target.dataset.correct !== undefined) {
+        const qIdx = Number(target.dataset.q);
+        state.sorular[qIdx].dogruIndex = Number(target.dataset.correct);
+        renderQuestions();
+      }
+    });
+
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-delete]");
+      if (!btn || state.sorular.length <= 1) return;
+      const qIdx = Number(btn.dataset.delete);
+      state.sorular.splice(qIdx, 1);
+      renderQuestions();
+    });
+
+    codeEl.addEventListener("input", () => {
+      codeEl.value = sanitizeCode(codeEl.value);
+    });
+
+    document.getElementById("genCodeBtn").addEventListener("click", () => {
+      codeEl.value = generate4DigitCode();
+    });
+
+    document.getElementById("loadCodeBtn").addEventListener("click", async () => {
+      const kod = sanitizeCode(codeEl.value);
+      if (kod.length !== 4) return showStatus("Yüklemek için 4 haneli bir kod gir.", "err");
+
+      const base = getCleanFirebaseBase();
+      if (!base) return showStatus("Firebase URL tanımlı değil.", "err");
+
+      try {
+        showStatus(`'${kod}' kodlu quiz yükleniyor...`, "warn");
+        const res = await fetch(`${base}/quizler/${kod}.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !Array.isArray(data.sorular) || !data.sorular.length) {
+          return showStatus(`'${kod}' koduyla kayıtlı bir quiz bulunamadı.`, "err");
+        }
+
+        titleEl.value = data.baslik || "";
+        state.sorular = data.sorular.map((q) => ({
+          metin: q.metin || "",
+          secenekler: Array.isArray(q.secenekler)
+            ? [q.secenekler[0] || "", q.secenekler[1] || "", q.secenekler[2] || "", q.secenekler[3] || ""]
+            : ["", "", "", ""],
+          dogruIndex: Number(q.dogruIndex) || 0,
+          sure: Number(q.sure) || 20,
+          aciklama: q.aciklama || ""
+        }));
+        renderQuestions();
+        showStatus(`'${kod}' kodlu quiz yüklendi (${state.sorular.length} soru)!`, "ok");
+      } catch (ex) {
+        showStatus(`Quiz yüklenemedi: ${ex.message}`, "err");
+      }
+    });
+
+    document.getElementById("addQuestionBtn").addEventListener("click", () => {
+      state.sorular.push(createEmptyQuestion());
+      renderQuestions();
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const payload = buildPayload();
+      const err = validatePayload(payload);
+      if (err) return showStatus(err, "err");
+
+      const kod = sanitizeCode(codeEl.value) || generate4DigitCode();
+      codeEl.value = kod;
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sisli-patika-${kod}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      showStatus(`sisli-patika-${kod}.json indirildi.`, "ok");
+    });
+
+    document.getElementById("saveCodeBtn").addEventListener("click", async () => {
+      const payload = buildPayload();
+      const err = validatePayload(payload);
+      if (err) return showStatus(err, "err");
+
+      const kod = sanitizeCode(codeEl.value);
+      if (kod.length !== 4) return showStatus("Lütfen 4 haneli bir kod gir (veya zar butonuna bas).", "err");
+
+      // Her durumda yerel yedek al
+      localStorage.setItem(`sisli_patika_quiz_${kod}`, JSON.stringify(payload));
+
+      const base = getCleanFirebaseBase();
+      if (!base) {
+        showStatus(
+          `Quiz '${kod}' koduyla tarayıcıya kaydedildi. Firebase URL tanımlı olmadığı için Unity'de kullanmak üzere '.json İndir' butonunu kullanabilirsin.`,
+          "warn"
+        );
+        return;
+      }
+
+      try {
+        showStatus("Firebase'e kaydediliyor...", "warn");
+        const res = await fetch(`${base}/quizler/${kod}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        statusEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <span>Quiz başarıyla kaydedildi! Oda Kodu: <strong>${kod}</strong></span>
+            <a href="./game/index.html?oda=${kod}" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#f59e0b;color:#451a03;font-weight:800;text-decoration:none;">
+              3D Oyunu Bu Kodla Başlat &rarr;
+            </a>
+          </div>
+        `;
+        statusEl.className = "status show ok";
+      } catch (ex) {
+        showStatus(`Firebase kaydı başarısız (${ex.message}). Yerel yedek alındı; '.json İndir' kullanabilirsin.`, "err");
+      }
+    });
+
+    document.getElementById("loadJsonBtn").addEventListener("click", () => {
+      fileInputEl.value = "";
+      fileInputEl.click();
+    });
+
+    fileInputEl.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.sorular) || !data.sorular.length) {
+          throw new Error("Geçersiz JSON formatı ('sorular' dizisi bulunamadı).");
+        }
+        titleEl.value = data.baslik || "";
+        state.sorular = data.sorular.map((q) => ({
+          metin: q.metin || "",
+          secenekler: Array.isArray(q.secenekler)
+            ? [q.secenekler[0] || "", q.secenekler[1] || "", q.secenekler[2] || "", q.secenekler[3] || ""]
+            : ["", "", "", ""],
+          dogruIndex: Number(q.dogruIndex) || 0,
+          sure: Number(q.sure) || 20,
+          aciklama: q.aciklama || ""
+        }));
+        renderQuestions();
+        showStatus(`'${file.name}' yüklendi (${state.sorular.length} soru).`, "ok");
+      } catch (ex) {
+        showStatus(`JSON okunamadı: ${ex.message}`, "err");
+      }
+    });
+
+    // Başlangıç
+    codeEl.value = generate4DigitCode();
+    renderQuestions();
+  </script>
+</body>
+</html>

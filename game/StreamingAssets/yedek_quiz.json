@@ -1,0 +1,65 @@
+{
+  "baslik": "Sisli Patika — Yedek Sunum Quizi (Türkçe Karakter Testli)",
+  "sorular": [
+    {
+      "metin": "Aşağıdakilerden hangisi Türkiye'nin en büyük gölüdür?",
+      "secenekler": [
+        "Tuz Gölü",
+        "Van Gölü",
+        "Beyşehir Gölü",
+        "Eğirdir Gölü"
+      ],
+      "dogruIndex": 1,
+      "sure": 20,
+      "aciklama": "Van Gölü, yüzölçümü bakımından Türkiye'nin en büyük gölüdür ve sodalı suya sahiptir."
+    },
+    {
+      "metin": "Işık, Güneş'ten Dünya'ya yaklaşık kaç dakikada ulaşır?",
+      "secenekler": [
+        "1 dakika",
+        "8 dakika",
+        "24 dakika",
+        "60 dakika"
+      ],
+      "dogruIndex": 1,
+      "sure": 20,
+      "aciklama": "Güneş ışığının Dünya'ya ulaşması yaklaşık 8 dakika 20 saniye sürer."
+    },
+    {
+      "metin": "İstiklâl Marşı'nın şairi kimdir?",
+      "secenekler": [
+        "Yahya Kemal Beyatlı",
+        "Nâzım Hikmet",
+        "Mehmet Âkif Ersoy",
+        "Orhan Veli Kanık"
+      ],
+      "dogruIndex": 2,
+      "sure": 15,
+      "aciklama": "İstiklâl Marşı, 12 Mart 1921'de Mehmet Âkif Ersoy'un kaleminden TBMM tarafından kabul edilmiştir."
+    },
+    {
+      "metin": "İnsan vücudundaki en güçlü kas grubu genellikle hangisi kabul edilir?",
+      "secenekler": [
+        "Çene kası (Masseter)",
+        "Parmak kasları",
+        "Göz kapağı kası",
+        "Boyun kası"
+      ],
+      "dogruIndex": 0,
+      "sure": 20,
+      "aciklama": "Çene kası (masseter), kendi boyutuna göre uygulayabildiği kuvvet açısından en güçlü kaslardan biridir."
+    },
+    {
+      "metin": "Aşağıdaki şehirlerimizden hangisi Karadeniz Bölgesi'nde yer alır?",
+      "secenekler": [
+        "Muğla",
+        "Şanlıurfa",
+        "Çanakkale",
+        "Gümüşhane"
+      ],
+      "dogruIndex": 3,
+      "sure": 15,
+      "aciklama": "Gümüşhane, Doğu Karadeniz bölümünde yer alan illerimizden biridir."
+    }
+  ]
+}

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sisli Patika — Oyna</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --opt-a: #ef4444;
+      --opt-b: #3b82f6;
+      --opt-c: #eab308;
+      --opt-d: #22c55e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 440px;
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-family: inherit;
+    }
+
+    input#roomInput {
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 4px;
+      font-size: 1.25rem;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .btn-join {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-join:active { transform: scale(0.98); }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .status-banner {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .question-box {
+      display: none;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid #38bdf866;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+      line-height: 1.42;
+      color: #f8fafc;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .question-box.visible { display: block; }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ans-btn {
+      min-height: 126px;
+      padding: 12px 10px;
+      border: 3px solid transparent;
+      border-radius: var(--radius);
+      color: #fff;
+      font-size: 1.75rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .ans-btn:active:not(:disabled) { transform: scale(0.96); }
+    .ans-btn:disabled { cursor: not-allowed; opacity: 0.38; }
+    .ans-btn.selected { opacity: 1 !important; border-color: #ffffff; transform: scale(1.02); }
+
+    .ans-A { background: var(--opt-a); }
+    .ans-B { background: var(--opt-b); }
+    .ans-C { background: var(--opt-c); color: #1e293b; }
+    .ans-D { background: var(--opt-d); }
+
+    .ans-sub {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.25;
+      opacity: 0.96;
+      letter-spacing: 0.1px;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      color: #fca5a5;
+      font-size: 0.88rem;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .footer-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-small {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Katılım Ekranı -->
+  <main id="joinScreen" class="screen active">
+    <div class="card">
+      <h1>Sisli Patika</h1>
+      <p class="subtitle">Oda kodunu ve adını yaz, maceraya katıl!</p>
+
+      <div class="field">
+        <label for="roomInput">Oda Kodu</label>
+        <input id="roomInput" type="text" maxlength="4" inputmode="numeric" placeholder="4821" />
+      </div>
+
+      <div class="field">
+        <label for="nameInput">Adın</label>
+        <input id="nameInput" type="text" maxlength="16" placeholder="Örn: Zeynep" autocomplete="nickname" />
+      </div>
+
+      <button type="button" class="btn-join" id="joinBtn">Oyuna Katıl</button>
+      <div id="joinError" class="error-msg"></div>
+    </div>
+  </main>
+
+  <!-- 2. Cevap Ekranı -->
+  <main id="playScreen" class="screen">
+    <div class="top-bar">
+      <strong id="playerNameDisplay">Oyuncu</strong>
+      <span class="pill" id="roomBadge">Oda: ----</span>
+    </div>
+
+    <div class="status-banner" id="statusBanner">Hazır! Cevabını seç.</div>
+    <div class="question-box" id="questionBox"></div>
+
+    <div class="answers-grid" id="answersGrid">
+      <button type="button" class="ans-btn ans-A" data-index="0">A<span class="ans-sub">SEÇENEK</span></button>
+      <button type="button" class="ans-btn ans-B" data-index="1">B<span class="ans-sub">SEÇENEK</span></button>
+      <button type="button" class="ans-btn ans-C" data-index="2">C<span class="ans-sub">SEÇENEK</span></button>
+      <button type="button" class="ans-btn ans-D" data-index="3">D<span class="ans-sub">SEÇENEK</span></button>
+    </div>
+
+    <div class="footer-actions">
+      <button type="button" class="btn-small" id="demoResetBtn" style="display:none;">Sıradaki Soru (Demo)</button>
+      <button type="button" class="btn-small" id="leaveBtn">Odadan Çık</button>
+    </div>
+  </main>
+
+  <script>
+    // Firebase Realtime Database REST URL
+    const FIREBASE_DB_URL = "https://sisli-patika-quiz-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const joinScreen = document.getElementById("joinScreen");
+    const playScreen = document.getElementById("playScreen");
+    const roomInput = document.getElementById("roomInput");
+    const nameInput = document.getElementById("nameInput");
+    const joinError = document.getElementById("joinError");
+    const playerNameDisplay = document.getElementById("playerNameDisplay");
+    const roomBadge = document.getElementById("roomBadge");
+    const statusBanner = document.getElementById("statusBanner");
+    const questionBox = document.getElementById("questionBox");
+    const demoResetBtn = document.getElementById("demoResetBtn");
+    const answerButtons = Array.from(document.querySelectorAll(".ans-btn"));
+
+    const session = {
+      oda: "",
+      isim: "",
+      playerId: "",
+      soruIndex: 0,
+      locked: false,
+      pollTimer: null,
+      quiz: null
+    };
+
+    function getCleanFirebaseBase() {
+      const url = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+      if (!url || url.includes("BURAYA_FIREBASE_URL")) return "";
+      return url;
+    }
+
+    function sanitizeCode(val) {
+      return val.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+    }
+
+    function getOrCreatePlayerId() {
+      let id = sessionStorage.getItem("sisli_patika_pid");
+      if (!id) {
+        id = "p_" + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem("sisli_patika_pid", id);
+      }
+      return id;
+    }
+
+    function setButtonsState({ locked, selectedIndex = -1 }) {
+      session.locked = locked;
+      answerButtons.forEach((btn, idx) => {
+        btn.disabled = locked;
+        btn.classList.toggle("selected", idx === selectedIndex);
+      });
+    }
+
+    function renderQuestionPreview(qIdx, show) {
+      const sorular = session.quiz && Array.isArray(session.quiz.sorular) ? session.quiz.sorular : null;
+      const q = show && sorular && qIdx >= 0 && qIdx < sorular.length ? sorular[qIdx] : null;
+
+      if (q) {
+        questionBox.textContent = q.metin || "";
+        questionBox.classList.toggle("visible", Boolean(q.metin));
+        answerButtons.forEach((btn, idx) => {
+          const sub = btn.querySelector(".ans-sub");
+          if (sub) {
+            const optText = Array.isArray(q.secenekler) && q.secenekler[idx] ? q.secenekler[idx] : "SEÇENEK";
+            sub.textContent = optText;
+          }
+        });
+      } else {
+        questionBox.textContent = "";
+        questionBox.classList.remove("visible");
+        answerButtons.forEach((btn) => {
+          const sub = btn.querySelector(".ans-sub");
+          if (sub) sub.textContent = "SEÇENEK";
+        });
+      }
+    }
+
+    async function loadQuizForRoom(base) {
+      try {
+        const res = await fetch(`${base}/quizler/${session.oda}.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.sorular) && data.sorular.length > 0) {
+            session.quiz = data;
+            return;
+          }
+        }
+      } catch (_) {
+        // Fallback'e geç
+      }
+
+      // Oda kodu Firebase /quizler altında yoksa (varsayılan örnek sorularla oynanıyorsa)
+      // sunucudaki yedek sample_quiz.json'dan soru ve şıkları göster
+      try {
+        const fallbackRes = await fetch("./game/StreamingAssets/sample_quiz.json");
+        if (fallbackRes.ok) {
+          const fallbackData = await fallbackRes.json();
+          if (fallbackData && Array.isArray(fallbackData.sorular) && fallbackData.sorular.length > 0) {
+            session.quiz = fallbackData;
+          }
+        }
+      } catch (_) {
+        // Sessiz geç; sadece A/B/C/D gösterilir
+      }
+    }
+
+    function switchToPlayScreen() {
+      joinScreen.classList.remove("active");
+      playScreen.classList.add("active");
+      playerNameDisplay.textContent = session.isim;
+      roomBadge.textContent = `Oda: ${session.oda}`;
+    }
+
+    function switchToJoinScreen() {
+      if (session.pollTimer) {
+        clearTimeout(session.pollTimer);
+        session.pollTimer = null;
+      }
+      playScreen.classList.remove("active");
+      joinScreen.classList.add("active");
+    }
+
+    async function joinRoom() {
+      joinError.textContent = "";
+      const oda = sanitizeCode(roomInput.value);
+      const isim = nameInput.value.trim();
+
+      if (oda.length !== 4) {
+        joinError.textContent = "Lütfen 4 haneli oda kodunu gir.";
+        return;
+      }
+      if (isim.length < 2) {
+        joinError.textContent = "Lütfen en az 2 harfli bir isim gir.";
+        return;
+      }
+
+      session.oda = oda;
+      session.isim = isim;
+      session.playerId = getOrCreatePlayerId();
+      session.soruIndex = 0;
+
+      const base = getCleanFirebaseBase();
+      if (!base) {
+        // Demo / çevrimdışı mod
+        switchToPlayScreen();
+        demoResetBtn.style.display = "inline-block";
+        statusBanner.textContent = "Demo Modu — Soru 1 için cevabını seç!";
+        setButtonsState({ locked: false, selectedIndex: -1 });
+        return;
+      }
+
+      try {
+        const res = await fetch(`${base}/odalar/${oda}/oyuncular/${session.playerId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({
+            isim: session.isim,
+            puan: 0,
+            katilimZamani: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        switchToPlayScreen();
+        demoResetBtn.style.display = "none";
+        session.quiz = null;
+        renderQuestionPreview(-1, false);
+        statusBanner.textContent = "Odaya katıldın! Oyunun başlaması bekleniyor...";
+        setButtonsState({ locked: true, selectedIndex: -1 });
+        loadQuizForRoom(base);
+        startPollingRoomState(base);
+      } catch (ex) {
+        joinError.textContent = `Bağlantı hatası: ${ex.message}`;
+      }
+    }
+
+    function startPollingRoomState(base) {
+      let lastQuestionIndex = -1;
+      let lastPhase = "";
+
+      const poll = async () => {
+        try {
+          const res = await fetch(`${base}/odalar/${session.oda}/durum.json`);
+          if (!res.ok) return;
+          const durum = await res.json();
+          if (!durum) {
+            statusBanner.textContent = "Odaya katıldın! Oyunun başlaması bekleniyor...";
+            setButtonsState({ locked: true, selectedIndex: -1 });
+            return;
+          }
+
+          const asama = durum.asama || "bekleme";
+          const qIdx = Number(durum.soruIndex) || 0;
+
+          if (asama === "soru") {
+            if (!session.quiz) {
+              await loadQuizForRoom(base);
+            }
+            if (lastPhase !== "soru" || lastQuestionIndex !== qIdx) {
+              session.soruIndex = qIdx;
+              statusBanner.textContent = `Soru ${qIdx + 1} — Cevabını seç!`;
+              renderQuestionPreview(qIdx, true);
+              setButtonsState({ locked: false, selectedIndex: -1 });
+            }
+          } else if (asama === "sonuc") {
+            statusBanner.textContent = "Süre bitti! Ekrana bak...";
+            renderQuestionPreview(qIdx, true);
+            setButtonsState({ locked: true, selectedIndex: -1 });
+          } else if (asama === "final") {
+            statusBanner.textContent = "Oyun bitti! Podyum zamanı!";
+            renderQuestionPreview(-1, false);
+            setButtonsState({ locked: true, selectedIndex: -1 });
+          } else {
+            statusBanner.textContent = "Oyunun başlaması bekleniyor...";
+            renderQuestionPreview(-1, false);
+            setButtonsState({ locked: true, selectedIndex: -1 });
+          }
+
+          lastPhase = asama;
+          lastQuestionIndex = qIdx;
+        } catch (_) {
+          // Sessizce sonraki döngüyü bekle
+        }
+      };
+
+      const scheduleNext = () => {
+        // 50+ telefon aynı anda Firebase'e yüklenmesin diye 1.8 - 2.4 sn arası rastgele jitter
+        const delayMs = 1800 + Math.floor(Math.random() * 600);
+        session.pollTimer = setTimeout(async () => {
+          await poll();
+          if (playScreen.classList.contains("active")) {
+            scheduleNext();
+          }
+        }, delayMs);
+      };
+
+      poll().finally(() => {
+        if (playScreen.classList.contains("active")) {
+          scheduleNext();
+        }
+      });
+    }
+
+    async function submitAnswer(choiceIndex) {
+      if (session.locked) return;
+      setButtonsState({ locked: true, selectedIndex: choiceIndex });
+      statusBanner.textContent = `${LETTERS[choiceIndex]} şıkkı seçildi!`;
+
+      const base = getCleanFirebaseBase();
+      if (!base) return;
+
+      const endpoint = `${base}/odalar/${session.oda}/cevaplar/${session.soruIndex}/${session.playerId}.json`;
+      const payload = JSON.stringify({
+        secim: choiceIndex,
+        zaman: Date.now()
+      });
+
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: payload
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          statusBanner.textContent = `${LETTERS[choiceIndex]} şıkkı gönderildi ✓`;
+          return;
+        } catch (ex) {
+          lastErr = ex;
+          if (attempt < 3) {
+            await new Promise((r) => setTimeout(r, 300 * attempt));
+          }
+        }
+      }
+
+      statusBanner.textContent = `Gönderim hatası (${lastErr ? lastErr.message : "ağ"}), tekrar tıkla.`;
+      setButtonsState({ locked: false, selectedIndex: -1 });
+    }
+
+    // URL'den ?oda=XXXX parametresini yakala
+    function initFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const odaParam = sanitizeCode(params.get("oda") || "");
+      if (odaParam) {
+        roomInput.value = odaParam;
+      }
+    }
+
+    roomInput.addEventListener("input", () => {
+      roomInput.value = sanitizeCode(roomInput.value);
+    });
+
+    document.getElementById("joinBtn").addEventListener("click", joinRoom);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") joinRoom();
+    });
+
+    answerButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        submitAnswer(Number(btn.dataset.index));
+      });
+    });
+
+    demoResetBtn.addEventListener("click", () => {
+      session.soruIndex += 1;
+      statusBanner.textContent = `Demo Modu — Soru ${session.soruIndex + 1} için cevabını seç!`;
+      setButtonsState({ locked: false, selectedIndex: -1 });
+    });
+
+    document.getElementById("leaveBtn").addEventListener("click", switchToJoinScreen);
+
+    initFromUrl();
+  </script>
+</body>
+</html>
